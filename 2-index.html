@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6f66">
+<title>اختبار</title>
+<style>
+  :root{
+    --bg:#f4f2ec;
+    --card:#ffffff;
+    --ink:#1d2b32;
+    --muted:#6b7a80;
+    --line:#e4e0d6;
+    --accent:#0f6f66;
+    --accent-soft:#e6f2f0;
+    --good:#1e8e5a;
+    --good-soft:#e7f6ee;
+    --bad:#c0392b;
+    --bad-soft:#fdecea;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",system-ui,-apple-system,sans-serif;
+    font-size:17px;
+    line-height:1.7;
+    min-height:100vh;
+    padding:14px 14px calc(24px + env(safe-area-inset-bottom));
+    display:flex;
+    justify-content:center;
+  }
+
+  /* watermark */
+  .wm{
+    position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-around;align-items:center;
+  }
+  .wm span{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-weight:800;
+    font-size:clamp(46px,17vw,110px);line-height:1;letter-spacing:.06em;
+    color:var(--accent);opacity:.055;transform:rotate(-14deg);white-space:nowrap;
+  }
+
+  .wrap{width:100%;max-width:560px;position:relative;z-index:1}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:6px 4px 12px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+  .brand b{font-size:18px;font-weight:700;letter-spacing:.2px}
+  .count{
+    font-size:14px;color:var(--muted);white-space:nowrap;
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px;
+  }
+
+  .bar{height:6px;background:#e7e3d9;border-radius:999px;overflow:hidden;margin:0 2px 12px}
+  .bar > i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .35s ease}
+
+  .sec-pill{
+    display:none;align-items:center;gap:7px;margin:0 2px 10px;
+    font-size:13.5px;font-weight:700;color:var(--accent);
+  }
+  .sec-pill.show{display:flex}
+  .sec-pill i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
+
+  .card{
+    position:relative;overflow:hidden;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 18px;
+    box-shadow:0 1px 2px rgba(29,43,50,.04),0 10px 24px -18px rgba(29,43,50,.35);
+  }
+  .wmcard{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0}
+  .wmcard span{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-weight:800;
+    font-size:clamp(40px,14vw,72px);line-height:1;letter-spacing:.06em;
+    color:var(--accent);opacity:.06;transform:rotate(-14deg);white-space:nowrap;
+  }
+  .card > *:not(.wmcard){position:relative;z-index:1}
+
+  .q-text{font-size:19px;font-weight:600;line-height:1.8;margin:0 0 16px}
+  .q-text .num{color:var(--accent);font-weight:700;margin-inline-end:6px}
+
+  .opts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+  .opt{
+    display:flex;align-items:flex-start;gap:11px;width:100%;text-align:right;
+    background:#fbfaf7;border:1.5px solid var(--line);border-radius:12px;
+    padding:13px 14px;font:inherit;color:inherit;cursor:pointer;
+    transition:background .15s,border-color .15s,transform .06s;
+  }
+  .opt:active{transform:scale(.995)}
+  .opt .key{
+    flex:none;width:28px;height:28px;border-radius:8px;
+    display:grid;place-items:center;font-size:14px;font-weight:700;
+    background:#efebe1;color:#5c6b70;margin-top:1px;
+  }
+  .opt .txt{flex:1;min-width:0}
+  .opt .mark{flex:none;font-size:16px;font-weight:700;align-self:center;opacity:0;transition:opacity .15s}
+
+  .opt.locked{cursor:default}
+  .opt.locked:not(.is-right):not(.is-wrong){opacity:.62}
+  .opt.is-right{background:var(--good-soft);border-color:#8ed0ab}
+  .opt.is-right .key{background:#c9ebd8;color:#14663f}
+  .opt.is-right .mark{opacity:1;color:var(--good)}
+  .opt.is-wrong{background:var(--bad-soft);border-color:#efb3ab}
+  .opt.is-wrong .key{background:#f7cfc9;color:#8e2a1e}
+  .opt.is-wrong .mark{opacity:1;color:var(--bad)}
+
+  .fb{
+    margin-top:14px;border-radius:12px;padding:11px 13px;font-size:15.5px;
+    display:none;line-height:1.65;
+  }
+  .fb.show{display:block}
+  .fb.ok{background:var(--good-soft);color:#14663f;border:1px solid #bfe3cf}
+  .fb.no{background:var(--bad-soft);color:#8e2a1e;border:1px solid #f0c3bb}
+  .fb b{font-weight:700}
+
+  .actions{margin-top:16px;display:flex;justify-content:flex-start}
+  .btn{
+    appearance:none;border:0;border-radius:12px;padding:13px 26px;
+    font:inherit;font-weight:700;font-size:17px;cursor:pointer;
+    background:var(--accent);color:#fff;min-height:50px;
+    box-shadow:0 8px 18px -12px rgba(15,111,102,.9);
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+
+  /* section intro */
+  .intro{text-align:center;padding:30px 18px 26px}
+  .intro .kicker{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.4px;margin:0 0 8px}
+  .intro h2{font-size:25px;font-weight:800;margin:0 0 8px}
+  .intro .sub{color:var(--muted);font-size:15.5px;margin:0}
+  .intro .actions{justify-content:center;margin-top:22px}
+
+  /* result */
+  .result{text-align:center;padding:26px 18px 22px}
+  .result .lead{color:var(--muted);font-size:15px;margin:0 0 6px}
+  .score{font-size:44px;font-weight:800;line-height:1.15;margin:0}
+  .score .of{font-size:22px;color:var(--muted);font-weight:600}
+  .pct{
+    display:inline-block;margin-top:10px;padding:5px 16px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:17px;
+  }
+  .msg{margin:16px 0 0;font-size:17px;line-height:1.7}
+  .result .actions{justify-content:center;margin-top:22px}
+  .foot{text-align:center;color:#9aa6aa;font-size:12.5px;margin-top:16px}
+
+  @media (max-width:360px){
+    body{font-size:16px}
+    .q-text{font-size:17.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wm" aria-hidden="true"><span>Alikhlf</span><span>Alikhlf</span><span>Alikhlf</span></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="dot"></span><b>اختبار</b></div>
+    <div class="count" id="count">١٦ سؤال</div>
+  </header>
+  <div class="bar" id="barWrap"><i id="bar"></i></div>
+  <div class="sec-pill" id="secPill"><i></i><span id="secPillTxt"></span></div>
+
+  <main id="screen"></main>
+  <div class="foot">نقطتان لكل سؤال · المجموع ٣٢</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PER = 2;
+  var ar = "٠١٢٣٤٥٦٧٨٩";
+  function d(n){ return String(n).replace(/[0-9]/g, function(c){ return ar[+c]; }); }
+  function pct(n){ return d(n) + "٪"; }
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  var TF = ["صح", "خطأ"];
+  var KEYS = ["أ","ب","ج","د"];
+
+  var SECTIONS = [
+    {
+      title: "قسم الاختيارات",
+      qs: [
+        { q:"ظهور قواعد بيانات منذ",
+          o:["جاء الحاسب بقدراته العالية","القدم","العصر الحجري","لاشيء مماسبق"], a:1 },
+        { q:"تتكون قواعد البيانات من",
+          o:["الاستعلامات","الجداول","الحقول","السجلات"], a:1 },
+        { q:"تتسم الأزمة معقدة العمل وصعبة التعديل في",
+          o:["قاعدة بيانات العلائقية","قاعدة بيانات الهرمية","قاعدة بيانات الشبكية","ب وج"], a:3 },
+        { q:"تتضمن قواعد البيانات من حيث نوعها الموضوعي",
+          o:["قواعد بيانات العلائقية","الهرمية","الشبكية","كل ماسبق"], a:3 },
+        { q:"من أنواع قواعد البيانات حسب طبيعة البيانات",
+          o:["قواعد بيانات الهرمية","الشبكية","أ وب","قواعد البيانات الرقمية"], a:3 },
+        { q:"يمكن الوصول لأي سجل من سجلاته من اي نقطة",
+          o:["قاعدة بيانات العلائقية","قاعدة بيانات الشبكية","قاعدة بيانات الهرمية","قاعدة بيانات الشبكية والهرمية"], a:1 },
+        { q:"أي نظام يركز بصورة أساسية على إدارة موارد وعمليات المؤسسة المتكاملة؟",
+          o:["CRM","ERP","SCM","BPM"], a:1 },
+        { q:"أي مما يلي يعد مثالا على بيانات شؤون الطلاب؟",
+          o:["رقم الطالب والمقررات والنتائج","أسعار الأسهم فقط","بيانات الطقس فقط","جميع ماسبق"], a:0 },
+        { q:"ما المقصود بـ CRM؟",
+          o:["إدارة علاقات العملاء","إدارة قواعد البيانات","إدارة المخازن","إدارة الشبكات"], a:0 },
+        { q:"ما فائدة النسخ الاحتياطي؟",
+          o:["استعادة البيانات عند فقدها","زيادة الأخطاء","إلغاء الأمان","منع التقارير"], a:0 }
+      ]
+    },
+    {
+      title: "قسم صح وغلط",
+      qs: [
+        { q:"تعني استخراج البيانات وتحويلها ETL وتحميلها.",
+          o:TF, a:0 },
+        { q:"هو مؤشر أداء رئيسي KI يستخدم لقياس مدى تحقيق هدف معين.",
+          o:TF, a:0 },
+        { q:"سجلات المراجعة Audit Logs تساعد في تتبع العمليات التي تمت على النظام.",
+          o:TF, a:0 },
+        { q:"جميع التقارير يجب أن تكون بنفس المستوى من التفاصيل لكل المستخدمين.",
+          o:TF, a:0 },
+        { q:"الهجرة Data Migration تعني نقل البيانات من النظام القديم إلى النظام الجديد وفق خطة.",
+          o:TF, a:0 },
+        { q:"التشفير يمكن أن يستخدم لحماية البيانات أثناء التخزين أو النقل حسب التصميم.",
+          o:TF, a:0 }
+      ]
+    }
+  ];
+
+  // flat list
+  var QS = [];
+  SECTIONS.forEach(function(sec, si){
+    sec.qs.forEach(function(q){ QS.push({ sec:si, q:q.q, o:q.o, a:q.a }); });
+  });
+  var TOTAL = QS.length * PER;
+  var STARTS = [], SIZES = [];
+  var acc = 0;
+  SECTIONS.forEach(function(sec){ STARTS.push(acc); SIZES.push(sec.qs.length); acc += sec.qs.length; });
+
+  var screenEl = document.getElementById("screen");
+  var countEl  = document.getElementById("count");
+  var barEl    = document.getElementById("bar");
+  var barWrap  = document.getElementById("barWrap");
+  var pill     = document.getElementById("secPill");
+  var pillTxt  = document.getElementById("secPillTxt");
+
+  var idx = 0, score = 0, answered = false;
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function wmcard(){
+    var w = el("div","wmcard");
+    w.setAttribute("aria-hidden","true");
+    w.appendChild(el("span", null, "Alikhlf"));
+    return w;
+  }
+
+  function renderIntro(si){
+    var sec = SECTIONS[si];
+    countEl.textContent = "١٦ سؤال";
+    barEl.style.width = (STARTS[si] / QS.length * 100) + "%";
+    pill.classList.remove("show");
+
+    screenEl.innerHTML = "";
+    var card = el("section","card intro");
+    card.appendChild(wmcard());
+    card.appendChild(el("p","kicker", si === 0 ? "الجزء الأول" : "الجزء الثاني"));
+    card.appendChild(el("h2", null, sec.title));
+    card.appendChild(el("p","sub", d(SIZES[si]) + " أسئلة · " + d(SIZES[si] * PER) + " نقطة"));
+
+    var actions = el("div","actions");
+    var b = el("button","btn", si === 0 ? "ابدأ" : "كمّل");
+    b.type = "button";
+    b.addEventListener("click", function(){
+      idx = STARTS[si];
+      renderQuestion();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    actions.appendChild(b);
+    card.appendChild(actions);
+    screenEl.appendChild(card);
+  }
+
+  function renderQuestion(){
+    answered = false;
+    var item = QS[idx];
+    var sec = SECTIONS[item.sec];
+
+    countEl.textContent = "السؤال " + d(idx+1) + " من " + d(QS.length);
+    barEl.style.width = (idx / QS.length * 100) + "%";
+    pillTxt.textContent = sec.title;
+    pill.classList.add("show");
+
+    screenEl.innerHTML = "";
+    var card = el("section","card");
+    card.appendChild(wmcard());
+
+    var h = el("h1","q-text");
+    h.appendChild(el("span","num", d(idx+1) + "."));
+    h.appendChild(document.createTextNode(item.q));
+    card.appendChild(h);
+
+    var list = el("ul","opts");
+    item.o.forEach(function(txt, i){
+      var li = el("li");
+      var b = el("button","opt");
+      b.type = "button";
+      b.appendChild(el("span","key", KEYS[i]));
+      b.appendChild(el("span","txt", txt));
+      b.appendChild(el("span","mark",""));
+      b.addEventListener("click", function(){ choose(i); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    card.appendChild(list);
+
+    var fb = el("div","fb");
+    fb.id = "fb";
+    fb.setAttribute("aria-live","polite");
+    card.appendChild(fb);
+
+    var actions = el("div","actions");
+    var next = el("button","btn", idx === QS.length - 1 ? "اعرض النتيجة" : "التالي");
+    next.type = "button";
+    next.id = "next";
+    next.disabled = true;
+    next.addEventListener("click", goNext);
+    actions.appendChild(next);
+    card.appendChild(actions);
+
+    screenEl.appendChild(card);
+  }
+
+  function choose(i){
+    if (answered) return;
+    answered = true;
+    var item = QS[idx];
+    var opts = screenEl.querySelectorAll(".opt");
+    var fb = document.getElementById("fb");
+
+    for (var k = 0; k < opts.length; k++){
+      opts[k].classList.add("locked");
+      opts[k].disabled = true;
+    }
+    opts[item.a].classList.add("is-right");
+    opts[item.a].querySelector(".mark").textContent = "✓";
+
+    if (i === item.a){
+      score += PER;
+      fb.className = "fb show ok";
+      fb.innerHTML = "<b>إجابة صحيحة</b> · +٢";
+    } else {
+      opts[i].classList.add("is-wrong");
+      opts[i].querySelector(".mark").textContent = "✗";
+      fb.className = "fb show no";
+      fb.innerHTML = "<b>إجابة غير صحيحة</b> · الإجابة الصحيحة: " + KEYS[item.a] + ") " + esc(item.o[item.a]);
+    }
+
+    document.getElementById("next").disabled = false;
+    document.getElementById("next").focus({preventScroll:true});
+  }
+
+  function goNext(){
+    if (idx === QS.length - 1){ renderResult(); return; }
+    var nextSec = QS[idx+1].sec;
+    if (nextSec !== QS[idx].sec){
+      renderIntro(nextSec);
+      window.scrollTo({top:0,behavior:"smooth"});
+      return;
+    }
+    idx++;
+    renderQuestion();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function renderResult(){
+    barEl.style.width = "100%";
+    countEl.textContent = "النتيجة";
+    pill.classList.remove("show");
+    var p = Math.round(score / TOTAL * 100);
+    var msg;
+    if (p === 100)    msg = "ممتاز! كل الإجابات صح.";
+    else if (p >= 80) msg = "ممتاز! نتيجة عالية جدًا.";
+    else if (p >= 60) msg = "جيد، محتاج مراجعة بسيطة.";
+    else if (p >= 40) msg = "محتاج مراجعة تانية للموضوع.";
+    else              msg = "راجع الموضوع من الأول وبعدين جرّب تاني.";
+
+    screenEl.innerHTML = "";
+    var card = el("section","card result");
+    card.appendChild(wmcard());
+    card.appendChild(el("p","lead","نتيجتك"));
+    var s = el("p","score", d(score) + " ");
+    s.appendChild(el("span","of","/ " + d(TOTAL)));
+    card.appendChild(s);
+    card.appendChild(el("div","pct", pct(p)));
+    card.appendChild(el("p","msg", msg));
+
+    var actions = el("div","actions");
+    var again = el("button","btn ghost","أعد الاختبار");
+    again.type = "button";
+    again.addEventListener("click", function(){
+      idx = 0; score = 0;
+      renderIntro(0);
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    actions.appendChild(again);
+    card.appendChild(actions);
+    screenEl.appendChild(card);
+  }
+
+  renderIntro(0);
+})();
+</script>
+</body>
+</html>

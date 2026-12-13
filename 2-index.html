@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6f66">
+<title>اختبار</title>
+<style>
+  :root{
+    --bg:#f4f2ec;
+    --card:#ffffff;
+    --ink:#1d2b32;
+    --muted:#6b7a80;
+    --line:#e4e0d6;
+    --accent:#0f6f66;
+    --accent-soft:#e6f2f0;
+    --good:#1e8e5a;
+    --good-soft:#e7f6ee;
+    --bad:#c0392b;
+    --bad-soft:#fdecea;
+    --radius:16px;
+    --bar-bg:#e7e3d9;
+    --opt-bg:#fbfaf7;
+    --key-bg:#efebe1;
+    --key-ink:#5c6b70;
+    --good-line:#8ed0ab;
+    --good-key-bg:#c9ebd8;
+    --good-key-ink:#14663f;
+    --bad-line:#efb3ab;
+    --bad-key-bg:#f7cfc9;
+    --bad-key-ink:#8e2a1e;
+    --good-fb-line:#bfe3cf;
+    --bad-fb-line:#f0c3bb;
+    --btn-ink:#ffffff;
+    --card-shadow:0 1px 2px rgba(29,43,50,.04),0 10px 24px -18px rgba(29,43,50,.35);
+  }
+  html[data-theme="dark"]{
+    --bg:#0e1211;
+    --card:#161c1a;
+    --ink:#eef3f0;
+    --muted:#98a6a1;
+    --line:#243029;
+    --accent:#4fc3ae;
+    --accent-soft:#16302c;
+    --good:#57cf94;
+    --good-soft:#133024;
+    --bad:#f07a6c;
+    --bad-soft:#33201d;
+    --bar-bg:#22302b;
+    --opt-bg:#121816;
+    --key-bg:#1d2724;
+    --key-ink:#a9b6b1;
+    --good-line:#2f6b4c;
+    --good-key-bg:#1b4633;
+    --good-key-ink:#8fe3b8;
+    --bad-line:#7a3a34;
+    --bad-key-bg:#4a2622;
+    --bad-key-ink:#ffb0a4;
+    --good-fb-line:#2f6b4c;
+    --bad-fb-line:#7a3a34;
+    --btn-ink:#06231f;
+    --card-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 24px -18px rgba(0,0,0,.6);
+  }
+  .theme-btn{
+    position:fixed;bottom:16px;left:16px;z-index:40;width:42px;height:42px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;line-height:1;
+    display:grid;place-items:center;cursor:pointer;box-shadow:var(--card-shadow);
+    transition:transform .12s ease,background .2s ease,color .2s ease;
+  }
+  .theme-btn:active{transform:scale(.94)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",system-ui,-apple-system,sans-serif;
+    font-size:17px;
+    line-height:1.7;
+    min-height:100vh;
+    padding:14px 14px calc(24px + env(safe-area-inset-bottom));
+    display:flex;
+    justify-content:center;
+  }
+
+  /* watermark */
+  .wm{
+    position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-around;align-items:center;
+  }
+  .wm span{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-weight:800;
+    font-size:clamp(46px,17vw,110px);line-height:1;letter-spacing:.06em;
+    color:var(--accent);opacity:.055;transform:rotate(-14deg);white-space:nowrap;
+  }
+
+  .wrap{width:100%;max-width:560px;position:relative;z-index:1}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:6px 4px 12px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+  .brand b{font-size:18px;font-weight:700;letter-spacing:.2px}
+  .count{
+    font-size:14px;color:var(--muted);white-space:nowrap;
+    background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;
+  }
+
+  .bar{height:6px;background:var(--bar-bg);border-radius:999px;overflow:hidden;margin:0 2px 12px}
+  .bar > i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .35s ease}
+
+  .sec-pill{
+    display:none;align-items:center;gap:7px;margin:0 2px 10px;
+    font-size:13.5px;font-weight:700;color:var(--accent);
+  }
+  .sec-pill.show{display:flex}
+  .sec-pill i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
+
+  .card{
+    position:relative;overflow:hidden;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 18px;
+    box-shadow:var(--card-shadow);
+  }
+  .wmcard{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0}
+  .wmcard span{
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-weight:800;
+    font-size:clamp(40px,14vw,72px);line-height:1;letter-spacing:.06em;
+    color:var(--accent);opacity:.06;transform:rotate(-14deg);white-space:nowrap;
+  }
+  .card > *:not(.wmcard){position:relative;z-index:1}
+
+  .q-text{font-size:19px;font-weight:600;line-height:1.8;margin:0 0 16px}
+  .q-text .num{color:var(--accent);font-weight:700;margin-inline-end:6px}
+
+  .opts{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+  .opt{
+    display:flex;align-items:flex-start;gap:11px;width:100%;text-align:right;
+    background:var(--opt-bg);border:1.5px solid var(--line);border-radius:12px;
+    padding:13px 14px;font:inherit;color:inherit;cursor:pointer;
+    transition:background .15s,border-color .15s,transform .06s;
+  }
+  .opt:active{transform:scale(.995)}
+  .opt .key{
+    flex:none;width:28px;height:28px;border-radius:8px;
+    display:grid;place-items:center;font-size:14px;font-weight:700;
+    background:var(--key-bg);color:var(--key-ink);margin-top:1px;
+  }
+  .opt .txt{flex:1;min-width:0}
+  .opt .mark{flex:none;font-size:16px;font-weight:700;align-self:center;opacity:0;transition:opacity .15s}
+
+  .opt.locked{cursor:default}
+  .opt.locked:not(.is-right):not(.is-wrong){opacity:.62}
+  .opt.is-right{background:var(--good-soft);border-color:var(--good-line)}
+  .opt.is-right .key{background:var(--good-key-bg);color:var(--good-key-ink)}
+  .opt.is-right .mark{opacity:1;color:var(--good)}
+  .opt.is-wrong{background:var(--bad-soft);border-color:var(--bad-line)}
+  .opt.is-wrong .key{background:var(--bad-key-bg);color:var(--bad-key-ink)}
+  .opt.is-wrong .mark{opacity:1;color:var(--bad)}
+
+  .fb{
+    margin-top:14px;border-radius:12px;padding:11px 13px;font-size:15.5px;
+    display:none;line-height:1.65;
+  }
+  .fb.show{display:block}
+  .fb.ok{background:var(--good-soft);color:var(--good-key-ink);border:1px solid var(--good-fb-line)}
+  .fb.no{background:var(--bad-soft);color:var(--bad-key-ink);border:1px solid var(--bad-fb-line)}
+  .fb b{font-weight:700}
+
+  .actions{margin-top:16px;display:flex;justify-content:flex-start}
+  .btn{
+    appearance:none;border:0;border-radius:12px;padding:13px 26px;
+    font:inherit;font-weight:700;font-size:17px;cursor:pointer;
+    background:var(--accent);color:var(--btn-ink);min-height:50px;
+    box-shadow:0 8px 18px -12px rgba(15,111,102,.9);
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.ghost{background:var(--card);color:var(--accent);border:1.5px solid var(--accent)}
+
+  /* section intro */
+  .intro{text-align:center;padding:30px 18px 26px}
+  .intro h2{font-size:25px;font-weight:800;margin:0 0 8px}
+  .intro .sub{color:var(--muted);font-size:15.5px;margin:0}
+  .intro .en{
+    color:var(--muted);font-size:15px;letter-spacing:.14em;
+    margin:7px 0 0;
+  }
+  .intro .actions{justify-content:center;margin-top:22px}
+
+  /* result */
+  .result{text-align:center;padding:26px 18px 22px}
+  .who{font-size:16px;color:var(--muted);margin:0 0 18px}
+  .ring{--p:0;width:168px;height:168px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(from -90deg,var(--accent) calc(var(--p)*3.6deg),var(--line) 0)}
+  .ringin{width:78%;height:78%;border-radius:50%;background:var(--card);display:grid;place-items:center;
+    box-shadow:inset 0 0 0 1px var(--line)}
+  .pctv{font-size:32px;font-weight:800;color:var(--ink)}
+  .scoreline{font-size:18px;color:var(--muted);margin:0}
+  .result .lead{color:var(--muted);font-size:15px;margin:0 0 6px}
+  .score{font-size:44px;font-weight:800;line-height:1.15;margin:0}
+  .score .of{font-size:22px;color:var(--muted);font-weight:600}
+  .pct{
+    display:inline-block;margin-top:10px;padding:5px 16px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:17px;
+  }
+  .msg{margin:16px 0 0;font-size:17px;line-height:1.7}
+  .result .actions{justify-content:center;margin-top:22px}
+
+  @media (max-width:360px){
+    body{font-size:16px}
+    .q-text{font-size:17.5px}
+  }
+
+  /* name screen */
+  .namewrap{margin:4px 0 2px}
+  .nameinput{
+    width:100%;font-family:inherit;font-size:17px;color:var(--ink);
+    padding:13px 16px;border:1px solid var(--line);border-radius:14px;
+    background:var(--card);outline:none;text-align:right;
+  }
+  .nameinput:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,111,102,.12)}
+  .nameinput.err{border-color:var(--bad)}
+  .who{font-size:15px;color:var(--muted);margin:0 0 2px}
+</style>
+</head>
+<body>
+<div class="wm" aria-hidden="true"><span>Alikhlf</span><span>Alikhlf</span><span>Alikhlf</span></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="dot"></span><b>اختبار</b></div>
+    <div class="count" id="count">١٦ سؤال</div>
+  </header>
+  <div class="bar" id="barWrap"><i id="bar"></i></div>
+
+  <main id="screen"></main>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل الوضع الليلي">☾</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PER = 2;
+  var ar = "٠١٢٣٤٥٦٧٨٩";
+  function d(n){ return String(n).replace(/[0-9]/g, function(c){ return ar[+c]; }); }
+  function pct(n){ return d(n) + "٪"; }
+  function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  var TF = ["صح", "خطأ"];
+  var TFV = ["✓", "✘"];
+  var KEYS = ["أ","ب","ج","د"];
+  var THEME_KEY = "alikhlf_theme";
+  var rootEl = document.documentElement, themeBtn = document.getElementById("themeBtn");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function readTheme(){ try { return localStorage.getItem(THEME_KEY); } catch(e){ return null; } }
+  function paintTheme(t){
+    rootEl.setAttribute("data-theme", t);
+    themeBtn.textContent = (t === "dark" ? "☀" : "☾");
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#0e1211" : "#0f6f66");
+  }
+  paintTheme(readTheme() || (mq.matches ? "dark" : "light"));
+  mq.addEventListener("change", function(e){ if (!readTheme()) paintTheme(e.matches ? "dark" : "light"); });
+  themeBtn.addEventListener("click", function(){
+    var next = rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    paintTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch(e){}
+  });
+
+  var NAME_KEY = "alikhlf_quiz_name";
+  function storedName(){ try { return localStorage.getItem(NAME_KEY) || ""; } catch(e){ return ""; } }
+
+  var SECTIONS = [
+    {
+      title: "قسم الاختيارات",
+      qs: [
+        { q:"ظهور قواعد بيانات منذ",
+          o:["جاء الحاسب بقدراته العالية","القدم","العصر الحجري","لاشيء مماسبق"], a:1 },
+        { q:"تتكون قواعد البيانات من",
+          o:["الاستعلامات","الجداول","الحقول","السجلات"], a:1 },
+        { q:"تتسم الأزمة معقدة العمل وصعبة التعديل في",
+          o:["قاعدة بيانات العلائقية","قاعدة بيانات الهرمية","قاعدة بيانات الشبكية","ب وج"], a:3 },
+        { q:"تتضمن قواعد البيانات من حيث نوعها الموضوعي",
+          o:["قواعد بيانات العلائقية","الهرمية","الشبكية","كل ماسبق"], a:3 },
+        { q:"من أنواع قواعد البيانات حسب طبيعة البيانات",
+          o:["قواعد بيانات الهرمية","الشبكية","أ وب","قواعد البيانات الرقمية"], a:3 },
+        { q:"يمكن الوصول لأي سجل من سجلاته من اي نقطة",
+          o:["قاعدة بيانات العلائقية","قاعدة بيانات الشبكية","قاعدة بيانات الهرمية","قاعدة بيانات الشبكية والهرمية"], a:1 },
+        { q:"أي نظام يركز بصورة أساسية على إدارة موارد وعمليات المؤسسة المتكاملة؟",
+          o:["CRM","ERP","SCM","BPM"], a:1 },
+        { q:"أي مما يلي يعد مثالا على بيانات شؤون الطلاب؟",
+          o:["رقم الطالب والمقررات والنتائج","أسعار الأسهم فقط","بيانات الطقس فقط","جميع ماسبق"], a:0 },
+        { q:"ما المقصود بـ CRM؟",
+          o:["إدارة علاقات العملاء","إدارة قواعد البيانات","إدارة المخازن","إدارة الشبكات"], a:0 },
+        { q:"ما فائدة النسخ الاحتياطي؟",
+          o:["استعادة البيانات عند فقدها","زيادة الأخطاء","إلغاء الأمان","منع التقارير"], a:0 }
+      ]
+    },
+    {
+      title: "قسم صح وغلط",
+      qs: [
+        { q:"تعني استخراج البيانات وتحويلها ETL وتحميلها.",
+          o:TF, a:0 },
+        { q:"هو مؤشر أداء رئيسي KI يستخدم لقياس مدى تحقيق هدف معين.",
+          o:TF, a:0 },
+        { q:"سجلات المراجعة Audit Logs تساعد في تتبع العمليات التي تمت على النظام.",
+          o:TF, a:0 },
+        { q:"جميع التقارير يجب أن تكون بنفس المستوى من التفاصيل لكل المستخدمين.",
+          o:TF, a:0 },
+        { q:"الهجرة Data Migration تعني نقل البيانات من النظام القديم إلى النظام الجديد وفق خطة.",
+          o:TF, a:0 },
+        { q:"التشفير يمكن أن يستخدم لحماية البيانات أثناء التخزين أو النقل حسب التصميم.",
+          o:TF, a:0 }
+      ]
+    },
+    {
+      title: "قسم اختيارات ٢",
+      qs: [
+        { q:"هي التي تقوم بالتراجع عن التغييرات التي قمنا بها أو حفظ وتثبيت هذه التغييرات", o:["DML","DCL","TCL","DDL"], a:2 },
+        { q:"توفر بيانات بيولوجرافية مع مستخلص للوعاء يتراوح ما بين 50:300 كلمة هي", o:["قواعد البيانات المستخلصات","قواعد البيانات الشبكية","قواعد البيانات الرقمية","قواعد بيانات هرمية"], a:0 },
+        { q:"……… يمكن الوصول إلى أي سجل من سجلاتها من أي نقطة", o:["قواعد البيانات العلائقية","قواعد البيانات الشبكية","قواعد بيانات هرمية","قواعد البيانات الرقمية"], a:1 },
+        { q:"……… لا بد من البدء من أول سجل (الجذر) حتى تصل إلى أي سجل تريده، وليست هذه العملية خاصة بإضافة سجل جديد فقط بل حذف أو التعديل على بيانات سجل أو إستعلام لابد أن نبدأ من الجذر", o:["قواعد البيانات العلائقية","قواعد البيانات الشبكية","قواعد البيانات الهرمية","قواعد البيانات الرقمية"], a:2 },
+        { q:"قيد العمود غير الفارغ \"Not Null\" : Constrain", o:["يجب إدخال قيمة","منع إدخال قيمة","ألا ندخل قيمة","عدم تكرار قيمة"], a:0 },
+        { q:"لتقليل التعقيد باستخدام الشروط يمكن ان نستخدم", o:["Join","Union","Inner join","Join left"], a:2 },
+        { q:"عندما يكون الحقل المراد الاستعلام عنه نص لابد ان نضعه داخل", o:["«»","( )","\" \"","##"], a:2 },
+        { q:"عند وجود اكثر من شرط للاستعلام يمكن ان نستخدم", o:["OR","AND","BETWEEN","جميع ماسبق"], a:3 },
+        { q:"اذا كان اسم الحقل من مقطعين نضع داخل", o:["( )","« »","\" \"","[ ]"], a:3 },
+        { q:"في تصميم ورسم (ERD) يمثل الشكل البيضاوي", o:["الصفات","الصفة متعددة القيمة","العلاقات","الصفة المميزة"], a:0 },
+        { q:"يلعب ......... دور الوسيط بين قاعدة البيانات وبين الاستعلامات التي يجريها المستخدم على قاعدة البيانات", o:["صلاحيات الوصول","لغة الإستعلام","معالج الإستعلام","محرك التخزين"], a:2 },
+        { q:"لغة التحكم في البيانات Data Control Language أو اختصارا: DCL: هي المسئولة عن...........", o:["صلاحيات الوصول","لغة الإستعلام","معالج الإستعلام","محرك التخزين"], a:0 },
+        { q:"في قاعدة بيانات المدرسة ، الطالب يأخذ أكثر من مادة والمادة يأخذها أكثرمن طالب يمثل ذلك لك بعلاقة ......", o:["واحد لواحد","واحد المتعدد","متعدد لمتعدد","لاتوجد علاقة"], a:2 },
+        { q:"اي أي من التالي يمكن استخدامه كمفتاح اساسي في جدول المواد لقاعدة المدرسة", o:["اسم المادة","الصف","عدد الحصص","رقم المادة"], a:3 },
+        { q:"لغة معالجة البيانات DMI يعد من عناصر.........", o:["برامج التطبيقات","لغة الإستعلام","معالج الإستعلام","محرك التخزين"], a:1 },
+        { q:"اسم الطالب ورقم السجل المدني والعمر في جدول الطلاب جميعها أمثلة على", o:["سجلات","التقارير","قاعدة البيانات","بيانات"], a:2 },
+        { q:"الصفات التي لها قيم متعددة Multiple Valued Attributes يرمز لها", o:["بشكل مستطيل","شكل بيضاوي واحد","شكل بيضاوي داخل شكل بيضاوي اخر","شكل معين"], a:2 },
+        { q:"الصفات المشتقة Drived Attributes هي عبارة عن صفات", o:["يرمز لها بشكل بيضاوي متقطع","يمكن اشتقاقها من خلال صفات اخرى","تحتوي على اكثر من صفة","جميع ماسبق"], a:3 },
+        { q:"المفتاح المركب Composite key", o:["يتكون من اكثر من عمود","هو حقل غير اصلي بالجدول","حقل قيمته دائما Null","لاشيء مماسبق"], a:0 },
+        { q:"تتيح لأكثر من مستخدم الوصول الي البيانات في نفس الوقت هي من", o:["أهمية DBMS","خصائص DBMS","النسخ الاحتياطي","لاشيء مماسبق"], a:1 },
+        { q:"تم مرحله متابعة عمل النظام عند", o:["مرحلة التصميم","مرحلة التنفيذ","مرحلة تطبيق النظام","طول فتره عمل النظام"], a:2 },
+        { q:"توفير النسخ الاحتياطية واسترداد البيانات واسترجاع البيانات التالفة او المفقودة من", o:["أهمية DBMS","خصائص DBMS","النسخ الاحتياطي","لاشيء مما سبق"], a:1 },
+        { q:"هو شخص الذى يقوم بتجميع متطلبات العمل واحتياجاته و اجراء المقابلات و تنظيم الاستبيان", o:["محل النظام","مدير قواعد البيانات","المبرمجين","المصممين"], a:0 },
+        { q:"اي مستوى من مخطط قواعد البيانات يتعامل معه المبرمجين والمصممين", o:["المخطط الداخلي","المخطط الخارجي","المستوى الافتراضي","المفتاح الخارجي"], a:2 },
+        { q:"هو شخص الذى يقوم بتحديد صلاحيات الوصول الى قواعد البيانات", o:["محلل النظام","المصممين","مدير قواعد البيانات","المبرمجين"], a:2 }
+      ]
+    },
+    {
+      title: "قسم صح وغلط ٢",
+      qs: [
+        { q:"تخزين التعليمات المناسبة لحل المشكلة من أهم وظائف التخزين الثانوي", o:TF, a:0 },
+        { q:"تعني هذه الجملة ALTER TABLE Persons DROP COLUMN City; حذف العمود", o:TF, a:0 },
+        { q:"عند عمل عملية ما على استعلام معين ف اننا نقوم ب انشاء قيمة جديدة ويفضل ان نضع لها اسم بدل ان يتم وضع لها اسم تلقائي غير مفهوم ويكون هذه التسمية من خلال استخدام as", o:TF, a:0 },
+        { q:"علاقة Many-To-Many : كل سجل يرتبط بعدة سجلات من الطرف الآخر", o:TF, a:0 },
+        { q:"يرمز لعملية Many to Many برمز : M M", o:TF, a:0 },
+        { q:"يجب عند رسم ال ERD أن يكون لكل صفة attributes من الصفات قيمة محددة", o:TF, a:0 },
+        { q:"نظم إدارة قواعد البيانات DBMS هي عبارة عن حزم برمجية تم تصميمها لإنشاء وتخزين وتعديل والوصول الى البيانات المخزنة في قواعد البيانات", o:TF, a:0 },
+        { q:"وظيفة قاعدة البيانات إجراء العمليات المختلفة من إضافة وبحث وتعديل", o:TF, a:0 },
+        { q:"يمكن تعريف قيد المفتاح الرئيسي على أعمدة من نوع ARRAY NCLOB-CLOB , BLOB", o:TF, a:0 },
+        { q:"تعتبر النماذج هي المخرجات الورقية التي تنتجها قاعدة البيانات", o:TF, a:0 },
+        { q:"نستخدم Insert into لاستخراج البيانات", o:TF, a:0 },
+        { q:"يتم ادخال البيانات بطريقة واحدة فقط", o:TF, a:0 },
+        { q:"عند وجود علاقة بين جدولين لا يجب أن نضع داخل الاستعلام شرط", o:TF, a:0 },
+        { q:"مفتاح PK هو مفتاح مستورد من جدول آخر ولا يتكرر", o:TF, a:0 },
+        { q:"الكيان الضعيف هو الذي يحتوي علي صفات تمثل مفتاح لذاتها", o:TF, a:0 },
+        { q:"البيانات التي تأخذ شكل int هي الاعداد الصحيحة وبيانات نصية", o:TF, a:0 },
+        { q:"قاعدة البيانات العلاقية structured Data يوجد فيها العنصر الأصلي Root في رأس قاعدة البيانات ثم أسفلها توجد عناصر محددة لكل عنصر منها Key خاص به", o:TF, a:0 }
+      ]
+    }
+  ];
+
+  // flat list: كل أسئلة الاختيار المتعدد الأول، وبعدها كل أسئلة الصح/غلط
+  var QS = [];
+  [0, 2, 1, 3].forEach(function(si){
+    var isTF = (si === 1 || si === 3);
+    SECTIONS[si].qs.forEach(function(q){
+      QS.push({ q:q.q, o: isTF ? TFV : q.o, a:q.a });
+    });
+  });
+  var TOTAL = QS.length * PER;
+
+  var screenEl = document.getElementById("screen");
+  var countEl  = document.getElementById("count");
+  var barEl    = document.getElementById("bar");
+  var barWrap  = document.getElementById("barWrap");
+  var idx = 0, score = 0, answered = false;
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function showChrome(on){
+    countEl.style.display = on ? "" : "none";
+  }
+
+  function wmcard(){
+    var w = el("div","wmcard");
+    w.setAttribute("aria-hidden","true");
+    w.appendChild(el("span", null, "Alikhlf"));
+    return w;
+  }
+
+  function renderIntro(){
+    barEl.style.width = "0%";
+
+    screenEl.innerHTML = "";
+    var card = el("section","card intro");
+    card.appendChild(wmcard());
+    showChrome(true);
+    countEl.textContent = d(QS.length) + " سؤال";
+    card.appendChild(el("h2", null, "مادة قواعد البيانات"));
+    var en = el("p","en","Databases");
+    en.setAttribute("dir","ltr");
+    card.appendChild(en);
+
+    var actions = el("div","actions");
+    var b = el("button","btn", "ابدأ");
+    b.type = "button";
+    b.addEventListener("click", function(){
+      renderName();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    actions.appendChild(b);
+    card.appendChild(actions);
+    screenEl.appendChild(card);
+  }
+
+  function renderName(){
+    barEl.style.width = "0%";
+    showChrome(true);
+    countEl.textContent = d(QS.length) + " سؤال";
+
+    screenEl.innerHTML = "";
+    var card = el("section","card intro");
+    card.appendChild(wmcard());
+    card.appendChild(el("h2", null, "اكتب اسمك"));
+    card.appendChild(el("p","en","Name"));
+
+    var wrap = el("div","namewrap");
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.id = "nameInput";
+    inp.className = "nameinput";
+    inp.setAttribute("placeholder","الاسم");
+    inp.setAttribute("autocomplete","name");
+    inp.setAttribute("aria-label","الاسم");
+    inp.value = storedName();
+    wrap.appendChild(inp);
+    card.appendChild(wrap);
+
+    var actions = el("div","actions");
+    var b = el("button","btn","يلا");
+    b.type = "button";
+    b.addEventListener("click", function(){
+      var v = (inp.value || "").trim();
+      if (!v){ inp.classList.add("err"); inp.focus(); return; }
+      inp.classList.remove("err");
+      try { localStorage.setItem(NAME_KEY, v); } catch(e){}
+      idx = 0;
+      renderQuestion();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    inp.addEventListener("input", function(){ inp.classList.remove("err"); });
+    inp.addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); b.click(); }
+    });
+    actions.appendChild(b);
+    card.appendChild(actions);
+    screenEl.appendChild(card);
+  }
+
+  function renderQuestion(){
+    answered = false;
+    var item = QS[idx];
+
+    showChrome(true);
+    countEl.textContent = "السؤال " + d(idx+1) + " من " + d(QS.length);
+    barEl.style.width = (idx / QS.length * 100) + "%";
+
+    screenEl.innerHTML = "";
+    var card = el("section","card");
+    card.appendChild(wmcard());
+
+    var h = el("h1","q-text");
+    h.appendChild(el("span","num", d(idx+1) + "."));
+    h.appendChild(document.createTextNode(item.q));
+    card.appendChild(h);
+
+    var list = el("ul","opts");
+    item.o.forEach(function(txt, i){
+      var li = el("li");
+      var b = el("button","opt");
+      b.type = "button";
+      b.appendChild(el("span","key", KEYS[i]));
+      b.appendChild(el("span","txt", txt));
+      b.appendChild(el("span","mark",""));
+      b.addEventListener("click", function(){ choose(i); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    card.appendChild(list);
+
+    var fb = el("div","fb");
+    fb.id = "fb";
+    fb.setAttribute("aria-live","polite");
+    card.appendChild(fb);
+
+    var actions = el("div","actions");
+    var next = el("button","btn", idx === QS.length - 1 ? "اعرض النتيجة" : "التالي");
+    next.type = "button";
+    next.id = "next";
+    next.disabled = true;
+    next.addEventListener("click", goNext);
+    actions.appendChild(next);
+    card.appendChild(actions);
+
+    screenEl.appendChild(card);
+  }
+
+  function choose(i){
+    if (answered) return;
+    answered = true;
+    var item = QS[idx];
+    var opts = screenEl.querySelectorAll(".opt");
+    var fb = document.getElementById("fb");
+
+    for (var k = 0; k < opts.length; k++){
+      opts[k].classList.add("locked");
+      opts[k].disabled = true;
+    }
+    opts[item.a].classList.add("is-right");
+    opts[item.a].querySelector(".mark").textContent = "✓";
+
+    if (i === item.a){
+      score += PER;
+      fb.className = "fb show ok";
+      fb.innerHTML = "<b>إجابة صحيحة</b> · +٢";
+    } else {
+      opts[i].classList.add("is-wrong");
+      opts[i].querySelector(".mark").textContent = "✗";
+      fb.className = "fb show no";
+      fb.innerHTML = "<b>إجابة غير صحيحة</b> · الإجابة الصحيحة: " + KEYS[item.a] + ") " + esc(item.o[item.a]);
+    }
+
+    document.getElementById("next").disabled = false;
+    document.getElementById("next").focus({preventScroll:true});
+  }
+
+  function goNext(){
+    if (idx === QS.length - 1){ renderResult(); return; }
+    idx++;
+    renderQuestion();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function renderResult(){
+    barEl.style.width = "100%";
+    showChrome(true);
+    countEl.textContent = "النتيجة";
+    var p = Math.round(score / TOTAL * 100);
+    var msg;
+    if (p === 100)    msg = "ممتاز! كل الإجابات صح.";
+    else if (p >= 80) msg = "ممتاز! نتيجة عالية جدًا.";
+    else if (p >= 60) msg = "جيد، محتاج مراجعة بسيطة.";
+    else if (p >= 40) msg = "محتاج مراجعة تانية للموضوع.";
+    else              msg = "راجع الموضوع من الأول وبعدين جرّب تاني.";
+
+    screenEl.innerHTML = "";
+    var card = el("section","card result");
+    card.appendChild(wmcard());
+    var who = storedName();
+    if (who) card.appendChild(el("p","who", who));
+    var ring = el("div","ring");
+    ring.style.setProperty("--p", p);
+    var rin = el("div","ringin");
+    rin.appendChild(el("span","pctv", pct(p)));
+    ring.appendChild(rin);
+    card.appendChild(ring);
+    card.appendChild(el("p","scoreline", d(score) + " / " + d(TOTAL)));
+    card.appendChild(el("p","msg", msg));
+
+    var actions = el("div","actions");
+    var again = el("button","btn ghost","أعد الاختبار");
+    again.type = "button";
+    again.addEventListener("click", function(){
+      idx = 0; score = 0;
+      renderIntro();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    actions.appendChild(again);
+    card.appendChild(actions);
+    screenEl.appendChild(card);
+  }
+
+  renderIntro();
+})();
+</script>
+</body>
+</html>
